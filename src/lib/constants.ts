@@ -11,6 +11,23 @@ export const SAFETY_AREAS = [
   "Other",
 ] as const;
 
+export const PROFILE_SKILLS = [
+  "AI/ML research",
+  "Software engineering",
+  "ML engineering",
+  "Data science",
+  "Interpretability",
+  "Evaluations",
+  "Policy analysis",
+  "Governance research",
+  "Technical writing",
+  "Project management",
+  "Operations",
+  "Community building",
+  "Communications",
+  "Design/UX",
+] as const;
+
 export const STAGES = [
   "idea",
   "early",
