@@ -157,6 +157,14 @@ export default async function Home() {
             </a>
             .
           </p>
+          <p>
+            <Link
+              href="/waitlist"
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              Join the waitlist
+            </Link>
+          </p>
           <p className="text-xs leading-5">
             Sources: {FALLBACK_SOURCE_NAMES.join(" · ")}
           </p>
