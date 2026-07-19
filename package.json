@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed": "tsx scripts/seed.ts",
-    "seed:validate": "tsx scripts/validate-seed.ts"
+    "seed:validate": "tsx scripts/validate-seed.ts",
+    "login-link": "tsx scripts/login-link.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
