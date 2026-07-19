@@ -18,7 +18,7 @@ export default async function OnboardingPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const nextPath = safeNextPath(params.next, "/projects");
+  const nextPath = safeNextPath(params.next, "/dashboard");
   const returnTo = `/onboarding?next=${encodeURIComponent(nextPath)}`;
   const { user, profile } = await requireCurrentProfile(returnTo);
 

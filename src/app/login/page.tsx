@@ -18,7 +18,7 @@ export default async function LoginPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const nextPath = safeNextPath(params.next, "/profile");
+  const nextPath = safeNextPath(params.next, "/dashboard");
   const initialError = firstValue(params.error);
 
   return (

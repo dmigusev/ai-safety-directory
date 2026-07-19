@@ -1,5 +1,4 @@
 import {
-  BookmarkIcon,
   CircleDollarSignIcon,
   ClockIcon,
   ExternalLinkIcon,
@@ -10,12 +9,13 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { InterestPanel } from "@/components/interest-panel";
 import { ProjectBadges } from "@/components/project-badges";
 import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, formatLabel } from "@/lib/format";
+import { getProjectInterestData } from "@/lib/collaboration";
 import { getProjectById } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +56,7 @@ export default async function ProjectDetailPage({
   }
 
   const project = result.project;
+  const interestData = await getProjectInterestData(project);
 
   return (
     <div className="min-h-screen bg-muted/15">
@@ -171,48 +172,12 @@ export default async function ProjectDetailPage({
           </article>
 
           <aside className="lg:sticky lg:top-6" aria-label="Project actions">
-            <Card className="gap-5 py-5">
-              <CardHeader className="px-5">
-                <CardTitle className="text-lg font-semibold">
-                  Interested in this project?
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 px-5">
-                <Link
-                  href={`/login?next=/projects/${project.id}`}
-                  className={cn(buttonVariants({ size: "lg" }), "w-full")}
-                >
-                  Express interest
-                </Link>
-                <div className="group relative">
-                  <button
-                    type="button"
-                    disabled
-                    aria-describedby="save-coming-soon"
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "lg" }),
-                      "w-full",
-                    )}
-                  >
-                    <BookmarkIcon />
-                    Save
-                  </button>
-                  <span
-                    id="save-coming-soon"
-                    role="tooltip"
-                    className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-                  >
-                    Coming soon
-                  </span>
-                </div>
-                {project.owner_id === null ? (
-                  <p className="pt-2 text-xs leading-5 text-muted-foreground">
-                    This project has no registered owner here yet — expressing
-                    interest connects you with other interested people.
-                  </p>
-                ) : null}
-              </CardContent>
-            </Card>
+            <InterestPanel
+              projectId={project.id}
+              projectName={project.name}
+              ownerless={project.owner_id === null}
+              data={interestData}
+            />
           </aside>
         </div>
       </main>

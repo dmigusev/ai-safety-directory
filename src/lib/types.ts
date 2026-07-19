@@ -84,3 +84,39 @@ export type PublicProfile = Pick<
   | "safety_interests"
   | "availability_hrs_wk"
 >;
+
+export type MemberProfile = PublicProfile &
+  Pick<Profile, "visibility" | "bio" | "links">;
+
+export interface ConnectionContact {
+  project_id: UUID;
+  contact_user_id: UUID;
+  display_name: string;
+  contact_email: string | null;
+  connection_type: "peer" | "introduction";
+}
+
+export interface CollaborationActionState {
+  ok?: boolean;
+  error?: string;
+  revision?: number;
+}
+
+export interface SubmitProjectState {
+  message?: string;
+  fieldErrors?: Partial<
+    Record<
+      | "name"
+      | "summary"
+      | "description"
+      | "safetyArea"
+      | "projectType"
+      | "stage"
+      | "skillsNeeded"
+      | "timeCommitment"
+      | "location"
+      | "compensation",
+      string
+    >
+  >;
+}

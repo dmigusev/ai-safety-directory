@@ -12,7 +12,10 @@ export async function GET(request: Request) {
   const code = requestUrl.searchParams.get("code");
   const tokenHash = requestUrl.searchParams.get("token_hash");
   const otpType = requestUrl.searchParams.get("type") as EmailOtpType | null;
-  const nextPath = safeNextPath(requestUrl.searchParams.get("next"), "/profile");
+  const nextPath = safeNextPath(
+    requestUrl.searchParams.get("next"),
+    "/dashboard",
+  );
 
   if (!code && !tokenHash) return loginErrorRedirect(requestUrl, nextPath);
 

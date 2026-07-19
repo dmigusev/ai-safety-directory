@@ -1,6 +1,11 @@
 "use client";
 
-import { LogOutIcon, UserIcon } from "lucide-react";
+import {
+  LayoutDashboardIcon,
+  LogOutIcon,
+  PlusIcon,
+  UserIcon,
+} from "lucide-react";
 import Link from "next/link";
 
 import { signOut } from "@/app/auth/actions";
@@ -44,10 +49,19 @@ export function AccountMenu({
           <span className="mt-0.5 block truncate font-normal">{email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href="/dashboard" />}>
+          <LayoutDashboardIcon />
+          Dashboard
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/projects/new" />}>
+          <PlusIcon />
+          Submit a project
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/profile" />}>
           <UserIcon />
           Profile
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <form action={signOut}>
           <DropdownMenuItem
             render={<button type="submit" className="w-full" />}

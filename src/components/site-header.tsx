@@ -40,10 +40,21 @@ export async function SiteHeader() {
             Browse
           </Link>
           {user ? (
-            <AccountMenu
-              displayName={displayName}
-              email={user.email ?? "Signed-in member"}
-            />
+            <>
+              <Link
+                href="/projects/new"
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "hidden sm:inline-flex",
+                )}
+              >
+                Submit a project
+              </Link>
+              <AccountMenu
+                displayName={displayName}
+                email={user.email ?? "Signed-in member"}
+              />
+            </>
           ) : (
             <Link
               href="/login"
