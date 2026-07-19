@@ -141,10 +141,12 @@ export function LoginForm({
   return (
     <div>
       <div className="text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Join or sign in
+        </h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Enter your email and we’ll send you a secure magic link. No password
-          needed.
+          Enter your email and we’ll send you a sign-in link. New here? The
+          same link creates your account. No password needed.
         </p>
       </div>
 

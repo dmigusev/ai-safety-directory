@@ -1,10 +1,18 @@
 import "server-only";
 
+import { cache } from "react";
+
 import {
   FALLBACK_PROJECTS,
   getFallbackProject,
-  getFallbackStats,
 } from "@/lib/fallback-data";
+import {
+  COMPENSATION_TYPES,
+  LOCATION_FILTERS,
+  PROJECT_TYPES,
+  SAFETY_AREAS,
+  STAGES,
+} from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 import type { Project, ProjectType } from "@/lib/types";
 
@@ -35,9 +43,18 @@ export interface ProjectListResult {
 
 export interface ProjectStats {
   projects: number;
+  seekingContributors: number;
   ideas: number;
   safetyAreas: number;
   usingFallback: boolean;
+}
+
+export interface ProjectFilterOptions {
+  projectTypes: ProjectType[];
+  safetyAreas: string[];
+  stages: string[];
+  locations: LocationFilter[];
+  compensation: string[];
 }
 
 export interface ProjectDetailResult {
@@ -60,6 +77,35 @@ function hasPlaceholderEnvironment() {
     key.includes("your-anon-key")
   );
 }
+
+interface DirectorySnapshot {
+  projects: Project[];
+  usingFallback: boolean;
+}
+
+const getDirectorySnapshot = cache(async (): Promise<DirectorySnapshot> => {
+  if (hasPlaceholderEnvironment()) {
+    return { projects: FALLBACK_PROJECTS, usingFallback: true };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("projects")
+      .select("*")
+      .order("last_updated", { ascending: false, nullsFirst: false })
+      .order("name", { ascending: true })
+      .returns<Project[]>();
+
+    if (error || data.length === 0) {
+      return { projects: FALLBACK_PROJECTS, usingFallback: true };
+    }
+
+    return { projects: data, usingFallback: false };
+  } catch {
+    return { projects: FALLBACK_PROJECTS, usingFallback: true };
+  }
+});
 
 function localMatches(project: Project, filters: ProjectListFilters) {
   if (filters.q) {
@@ -255,32 +301,91 @@ export async function getProjectById(id: string): Promise<ProjectDetailResult> {
 }
 
 export async function getProjectStats(): Promise<ProjectStats> {
-  if (hasPlaceholderEnvironment()) {
-    return { ...getFallbackStats(), usingFallback: true };
+  const { projects, usingFallback } = await getDirectorySnapshot();
+
+  return {
+    projects: projects.length,
+    seekingContributors: projects.filter(
+      (project) => project.project_type === "seeking_collaborators",
+    ).length,
+    ideas: projects.filter(
+      (project) => project.project_type === "idea_up_for_grabs",
+    ).length,
+    safetyAreas: new Set(
+      projects.map((project) => project.safety_area).filter(Boolean),
+    ).size,
+    usingFallback,
+  };
+}
+
+export async function getFeaturedProjects(limit = 6): Promise<Project[]> {
+  const { projects } = await getDirectorySnapshot();
+  const selected: Project[] = [];
+  const selectedIds = new Set<string>();
+  const selectedAreas = new Set<string>();
+  const typeOrder = Array.from(
+    { length: limit },
+    (_, index) => PROJECT_TYPES[index % PROJECT_TYPES.length],
+  );
+
+  for (const projectType of typeOrder) {
+    const project =
+      projects.find(
+        (candidate) =>
+          candidate.project_type === projectType &&
+          !selectedIds.has(candidate.id) &&
+          Boolean(candidate.safety_area) &&
+          !selectedAreas.has(candidate.safety_area!),
+      ) ??
+      projects.find(
+        (candidate) =>
+          candidate.project_type === projectType &&
+          !selectedIds.has(candidate.id),
+      );
+
+    if (!project) continue;
+    selected.push(project);
+    selectedIds.add(project.id);
+    if (project.safety_area) selectedAreas.add(project.safety_area);
   }
 
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("projects")
-      .select("project_type, safety_area")
-      .returns<Pick<Project, "project_type" | "safety_area">[]>();
+  for (const project of projects) {
+    if (selected.length >= limit) break;
+    if (selectedIds.has(project.id)) continue;
+    selected.push(project);
+    selectedIds.add(project.id);
+  }
 
-    if (error || data.length === 0) {
-      return { ...getFallbackStats(), usingFallback: true };
-    }
+  return selected;
+}
+
+export const getProjectFilterOptions = cache(
+  async (): Promise<ProjectFilterOptions> => {
+    const { projects } = await getDirectorySnapshot();
+    const projectTypes = new Set(projects.map((project) => project.project_type));
+    const safetyAreas = new Set(
+      projects.map((project) => project.safety_area).filter(Boolean),
+    );
+    const stages = new Set(
+      projects.map((project) => project.stage).filter(Boolean),
+    );
+    const locations = new Set(projects.map((project) => project.location));
+    const compensation = new Set(
+      projects.map((project) => project.compensation).filter(Boolean),
+    );
 
     return {
-      projects: data.length,
-      ideas: data.filter(
-        (project) => project.project_type === "idea_up_for_grabs",
-      ).length,
-      safetyAreas: new Set(
-        data.map((project) => project.safety_area).filter(Boolean),
-      ).size,
-      usingFallback: false,
+      projectTypes: PROJECT_TYPES.filter((value) => projectTypes.has(value)),
+      safetyAreas: SAFETY_AREAS.filter((value) => safetyAreas.has(value)),
+      stages: STAGES.filter((value) => stages.has(value)),
+      locations: LOCATION_FILTERS.filter((value) =>
+        value === "remote"
+          ? locations.has("remote")
+          : projects.some((project) => project.location !== "remote"),
+      ),
+      compensation: COMPENSATION_TYPES.filter((value) =>
+        compensation.has(value),
+      ),
     };
-  } catch {
-    return { ...getFallbackStats(), usingFallback: true };
-  }
-}
+  },
+);

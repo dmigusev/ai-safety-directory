@@ -30,7 +30,8 @@ export async function SiteHeader() {
           href="/"
           className="text-sm font-semibold tracking-tight sm:text-base"
         >
-          AI Safety Project Directory
+          <span className="sm:hidden">AI Safety Directory</span>
+          <span className="hidden sm:inline">AI Safety Project Directory</span>
         </Link>
         <nav className="flex items-center gap-1" aria-label="Primary navigation">
           <Link
@@ -62,7 +63,8 @@ export async function SiteHeader() {
                 buttonVariants({ variant: "outline", size: "sm" }),
               )}
             >
-              Sign in
+              <span className="sm:hidden">Join / sign in</span>
+              <span className="hidden sm:inline">Join or sign in</span>
             </Link>
           )}
         </nav>

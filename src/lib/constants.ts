@@ -11,6 +11,11 @@ export const SAFETY_AREAS = [
   "Other",
 ] as const;
 
+export const PROJECT_TYPES = [
+  "seeking_collaborators",
+  "idea_up_for_grabs",
+] as const;
+
 export const PROFILE_SKILLS = [
   "AI/ML research",
   "Software engineering",
@@ -50,3 +55,5 @@ export const COMPENSATION_TYPES = [
   "research-credit",
   "mixed",
 ] as const;
+
+export const LOCATION_FILTERS = ["remote", "other"] as const;

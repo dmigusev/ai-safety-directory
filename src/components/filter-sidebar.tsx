@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { SAFETY_AREAS, STAGES, COMPENSATION_TYPES } from "@/lib/constants";
-import { formatLabel } from "@/lib/format";
+import { formatLabel, formatProjectType } from "@/lib/format";
 import type {
   LocationFilter,
+  ProjectFilterOptions,
   ProjectListFilters,
 } from "@/lib/queries";
 import type { ProjectType } from "@/lib/types";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 interface FilterSidebarProps {
   filters: ProjectListFilters;
+  options: ProjectFilterOptions;
   queryString: string;
   activeCount: number;
 }
@@ -25,6 +26,7 @@ type MultiFilterKey = "safety_area" | "stage" | "compensation";
 
 export function FilterSidebar({
   filters,
+  options,
   queryString,
   activeCount,
 }: FilterSidebarProps) {
@@ -68,76 +70,86 @@ export function FilterSidebar({
       className={cn("space-y-7", isPending && "pointer-events-none opacity-60")}
       aria-busy={isPending}
     >
-      <FilterGroup title="Project type">
-        {[
-          { label: "All projects", value: null },
-          { label: "Seeking collaborators", value: "seeking_collaborators" },
-          { label: "Ideas up for grabs", value: "idea_up_for_grabs" },
-        ].map((option) => (
+      {options.projectTypes.length >= 2 ? (
+        <FilterGroup title="Project type">
           <RadioFilter
-            key={option.label}
-            label={option.label}
-            checked={filters.projectType === option.value}
-            onChange={() =>
-              updateSingle("project_type", option.value as ProjectType | null)
-            }
+            label="All projects"
+            checked={filters.projectType === null}
+            onChange={() => updateSingle("project_type", null)}
           />
-        ))}
-      </FilterGroup>
+          {options.projectTypes.map((projectType) => (
+            <RadioFilter
+              key={projectType}
+              label={formatProjectType(projectType)}
+              checked={filters.projectType === projectType}
+              onChange={() => updateSingle("project_type", projectType)}
+            />
+          ))}
+        </FilterGroup>
+      ) : null}
 
-      <FilterGroup title="Safety area">
-        {SAFETY_AREAS.map((area) => (
-          <CheckboxFilter
-            key={area}
-            label={area}
-            checked={filters.safetyAreas.includes(area)}
-            onCheckedChange={(checked) =>
-              updateMulti("safety_area", area, checked)
-            }
-          />
-        ))}
-      </FilterGroup>
+      {options.safetyAreas.length >= 2 ? (
+        <FilterGroup title="Safety area">
+          {options.safetyAreas.map((area) => (
+            <CheckboxFilter
+              key={area}
+              label={area}
+              checked={filters.safetyAreas.includes(area)}
+              onCheckedChange={(checked) =>
+                updateMulti("safety_area", area, checked)
+              }
+            />
+          ))}
+        </FilterGroup>
+      ) : null}
 
-      <FilterGroup title="Stage">
-        {STAGES.map((stage) => (
-          <CheckboxFilter
-            key={stage}
-            label={formatLabel(stage)}
-            checked={filters.stages.includes(stage)}
-            onCheckedChange={(checked) => updateMulti("stage", stage, checked)}
-          />
-        ))}
-      </FilterGroup>
+      {options.stages.length >= 2 ? (
+        <FilterGroup title="Stage">
+          {options.stages.map((stage) => (
+            <CheckboxFilter
+              key={stage}
+              label={formatLabel(stage)}
+              checked={filters.stages.includes(stage)}
+              onCheckedChange={(checked) =>
+                updateMulti("stage", stage, checked)
+              }
+            />
+          ))}
+        </FilterGroup>
+      ) : null}
 
-      <FilterGroup title="Location">
-        {[
-          { label: "Any location", value: null },
-          { label: "Remote", value: "remote" },
-          { label: "Other", value: "other" },
-        ].map((option) => (
+      {options.locations.length >= 2 ? (
+        <FilterGroup title="Location">
           <RadioFilter
-            key={option.label}
-            label={option.label}
-            checked={filters.location === option.value}
-            onChange={() =>
-              updateSingle("location", option.value as LocationFilter | null)
-            }
+            label="Any location"
+            checked={filters.location === null}
+            onChange={() => updateSingle("location", null)}
           />
-        ))}
-      </FilterGroup>
+          {options.locations.map((location) => (
+            <RadioFilter
+              key={location}
+              label={formatLabel(location)}
+              checked={filters.location === location}
+              onChange={() => updateSingle("location", location)}
+            />
+          ))}
+        </FilterGroup>
+      ) : null}
 
-      <FilterGroup title="Compensation">
-        {COMPENSATION_TYPES.map((compensation) => (
-          <CheckboxFilter
-            key={compensation}
-            label={formatLabel(compensation)}
-            checked={filters.compensation.includes(compensation)}
-            onCheckedChange={(checked) =>
-              updateMulti("compensation", compensation, checked)
-            }
-          />
-        ))}
-      </FilterGroup>
+      {options.compensation.length >= 2 ? (
+        <FilterGroup title="Compensation">
+          {options.compensation.map((compensation) => (
+            <CheckboxFilter
+              key={compensation}
+              label={formatLabel(compensation)}
+              checked={filters.compensation.includes(compensation)}
+              onCheckedChange={(checked) =>
+                updateMulti("compensation", compensation, checked)
+              }
+            />
+          ))}
+        </FilterGroup>
+      ) : null}
 
       {activeCount > 0 ? (
         <Link

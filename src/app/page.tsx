@@ -1,66 +1,42 @@
-import {
-  ArrowRightIcon,
-  DatabaseIcon,
-  FolderPlusIcon,
-  SearchIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ArrowRightIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 
+import { AccountBenefits } from "@/components/account-benefits";
+import { ProjectCard } from "@/components/project-card";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { FALLBACK_SOURCE_NAMES } from "@/lib/fallback-data";
-import { getProjectStats } from "@/lib/queries";
+import { getFeaturedProjects, getProjectStats } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-const valueProps = [
-  {
-    title: "Discover",
-    description:
-      "Search a structured directory of projects and ideas, with the original source kept in view.",
-    icon: SearchIcon,
-  },
-  {
-    title: "Match",
-    description:
-      "Express interest and connect with potential collaborators through mutual opt-in.",
-    icon: UsersIcon,
-  },
-  {
-    title: "Contribute",
-    description:
-      "Submit active work, share a promising idea, or step forward to claim an open project.",
-    icon: FolderPlusIcon,
-  },
-];
-
 export default async function Home() {
-  const stats = await getProjectStats();
+  const [stats, featuredProjects] = await Promise.all([
+    getProjectStats(),
+    getFeaturedProjects(),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1">
         <section className="border-b">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end">
             <div className="max-w-4xl">
               <div className="mb-6 flex w-fit items-center gap-2 rounded-full border bg-muted/40 px-3 py-1 text-xs font-medium text-muted-foreground">
-                <DatabaseIcon className="size-3.5 text-teal-700 dark:text-teal-300" />
-                A public, source-aware directory
+                <SearchIcon className="size-3.5 text-teal-700 dark:text-teal-300" />
+                Open projects and research ideas
               </div>
               <h1 className="max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.035em] sm:text-6xl lg:text-7xl">
-                AI Safety Project Directory
+                Find an AI safety project you can contribute to
               </h1>
               <p className="mt-7 max-w-3xl text-lg leading-8 text-muted-foreground sm:text-xl">
-                Find AI safety projects, promising ideas, and collaborators in
-                one place—work that is currently fragmented across websites,
-                Airtables, and shared documents.
+                Browse active projects seeking contributors, discover open
+                problems and research ideas you could pick up, and connect with
+                potential collaborators.
+              </p>
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">
+                Public listings are brought together in one place with their
+                original sources kept in view.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
@@ -81,7 +57,7 @@ export default async function Home() {
                   "h-11",
                 )}
               >
-                Sign in
+                Join or sign in
               </Link>
             </div>
           </div>
@@ -89,37 +65,82 @@ export default async function Home() {
 
         <section className="border-b bg-muted/30" aria-label="Directory statistics">
           <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8">
-            <Stat value={stats.projects} label="Projects" />
-            <Stat value={stats.ideas} label="Ideas up for grabs" />
-            <Stat value={stats.safetyAreas} label="Safety areas" />
+            <Stat
+              href="/projects?project_type=seeking_collaborators"
+              value={stats.seekingContributors}
+              label="projects seeking contributors"
+            />
+            <Stat
+              href="/projects?project_type=idea_up_for_grabs"
+              value={stats.ideas}
+              label="open project ideas"
+            />
+            <Stat
+              href="/projects"
+              value={stats.safetyAreas}
+              label="safety areas covered"
+            />
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">
-          <div className="mb-10 max-w-2xl">
-            <p className="text-xs font-semibold tracking-widest text-teal-700 uppercase dark:text-teal-300">
-              A shared research resource
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight">
-              From scattered listings to useful connections
-            </h2>
+        <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+          <div className="mb-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold tracking-widest text-teal-700 uppercase dark:text-teal-300">
+                Current opportunities
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+                A selection from the directory
+              </h2>
+              <p className="mt-3 leading-7 text-muted-foreground">
+                Active work and open ideas across several areas of AI safety.
+              </p>
+            </div>
+            <Link
+              href="/projects"
+              className="hidden text-sm font-medium underline underline-offset-4 hover:text-muted-foreground sm:inline-flex"
+            >
+              View the full directory
+            </Link>
           </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            {valueProps.map((item) => (
-              <Card key={item.title} className="gap-5 bg-background py-6">
-                <CardHeader className="gap-5 px-6">
-                  <div className="flex size-10 items-center justify-center rounded-lg border bg-muted/50 text-teal-800 dark:text-teal-200">
-                    <item.icon className="size-5" />
-                  </div>
-                  <CardTitle className="text-xl font-semibold">
-                    {item.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="px-6 text-sm leading-6 text-muted-foreground">
-                  {item.description}
-                </CardContent>
-              </Card>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {featuredProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
             ))}
+          </div>
+
+          <div className="mt-9 flex justify-center">
+            <Link
+              href="/projects"
+              className={cn(buttonVariants({ size: "lg" }), "min-w-56")}
+            >
+              Browse all {stats.projects} projects
+              <ArrowRightIcon />
+            </Link>
+          </div>
+        </section>
+
+        <section className="border-t bg-muted/25">
+          <div className="mx-auto grid max-w-7xl gap-7 px-5 py-12 sm:px-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-center">
+            <div>
+              <p className="text-xs font-semibold tracking-widest text-teal-700 uppercase dark:text-teal-300">
+                With a free account
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+                Take part in the directory
+              </h2>
+              <Link
+                href="/login"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "mt-5",
+                )}
+              >
+                Join or sign in
+              </Link>
+            </div>
+            <AccountBenefits className="sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6" />
           </div>
         </section>
       </main>
@@ -145,13 +166,26 @@ export default async function Home() {
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function Stat({
+  href,
+  value,
+  label,
+}: {
+  href: string;
+  value: number;
+  label: string;
+}) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-6 sm:block sm:px-8 sm:first:pl-0 sm:last:pr-0">
+    <Link
+      href={href}
+      className="group flex items-baseline justify-between gap-4 py-6 transition-colors hover:text-teal-800 sm:block sm:px-8 sm:first:pl-0 sm:last:pr-0 dark:hover:text-teal-200"
+    >
       <strong className="text-3xl font-semibold tracking-tight tabular-nums">
         {value}
       </strong>
-      <p className="mt-1 text-sm text-muted-foreground">{label}</p>
-    </div>
+      <p className="mt-1 text-sm text-muted-foreground group-hover:text-current">
+        {label}
+      </p>
+    </Link>
   );
 }

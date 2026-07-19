@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AccountBenefits } from "@/components/account-benefits";
 import { LoginForm } from "@/components/login-form";
 import { Card, CardContent } from "@/components/ui/card";
 import { safeNextPath } from "@/lib/navigation";
 
 export const metadata: Metadata = {
-  title: "Sign in | AI Safety Project Directory",
-  description: "Sign in to the AI Safety Project Directory.",
+  title: "Join or sign in | AI Safety Project Directory",
+  description: "Join or sign in to the AI Safety Project Directory.",
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -39,6 +40,12 @@ export default async function LoginPage({
                 process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === "true"
               }
             />
+            <section className="mt-7 border-t pt-6" aria-labelledby="account-benefits-heading">
+              <h2 id="account-benefits-heading" className="text-sm font-semibold">
+                With a free account
+              </h2>
+              <AccountBenefits className="mt-3" />
+            </section>
           </CardContent>
         </Card>
         <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">

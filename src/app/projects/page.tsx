@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { COMPENSATION_TYPES, SAFETY_AREAS, STAGES } from "@/lib/constants";
 import { formatLabel, formatProjectType } from "@/lib/format";
 import {
+  getProjectFilterOptions,
   listProjects,
   type LocationFilter,
   type ProjectListFilters,
@@ -33,7 +34,10 @@ export default async function ProjectsPage({
 }) {
   const rawParams = await searchParams;
   const filters = parseFilters(rawParams);
-  const result = await listProjects(filters);
+  const [result, filterOptions] = await Promise.all([
+    listProjects(filters),
+    getProjectFilterOptions(),
+  ]);
   const queryString = serializeFilters({ ...filters, page: result.page });
   const chips = activeFilterChips(filters);
   const totalPages = Math.ceil(result.total / result.pageSize);
@@ -79,6 +83,7 @@ export default async function ProjectsPage({
         <div className="grid gap-7 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
           <FilterSidebar
             filters={{ ...filters, page: result.page }}
+            options={filterOptions}
             queryString={queryString}
             activeCount={chips.length}
           />

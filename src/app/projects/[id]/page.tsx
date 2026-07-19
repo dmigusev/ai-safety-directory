@@ -108,11 +108,11 @@ export default async function ProjectDetailPage({
               <DetailField icon={ClockIcon} label="Time commitment">
                 {project.time_commitment ?? "Not specified"}
               </DetailField>
-              <DetailField icon={CircleDollarSignIcon} label="Compensation">
-                {project.compensation
-                  ? formatLabel(project.compensation)
-                  : "Not specified"}
-              </DetailField>
+              {project.compensation ? (
+                <DetailField icon={CircleDollarSignIcon} label="Compensation">
+                  {formatLabel(project.compensation)}
+                </DetailField>
+              ) : null}
               <DetailField icon={MapPinIcon} label="Location">
                 {formatLabel(project.location)}
               </DetailField>

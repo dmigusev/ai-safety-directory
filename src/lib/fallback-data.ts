@@ -30,6 +30,9 @@ export function getFallbackProject(id: string) {
 export function getFallbackStats() {
   return {
     projects: FALLBACK_PROJECTS.length,
+    seekingContributors: FALLBACK_PROJECTS.filter(
+      (project) => project.project_type === "seeking_collaborators",
+    ).length,
     ideas: FALLBACK_PROJECTS.filter(
       (project) => project.project_type === "idea_up_for_grabs",
     ).length,
