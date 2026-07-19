@@ -42,13 +42,21 @@ async function main() {
     body: JSON.stringify({ type: "magiclink", email }),
   });
 
-  const body = (await res.json()) as { hashed_token?: string; msg?: string; error?: string };
+  const body = (await res.json()) as {
+    hashed_token?: string;
+    verification_type?: string;
+    msg?: string;
+    error?: string;
+  };
   if (!res.ok || !body.hashed_token) {
     console.error("generate_link failed:", body.msg ?? body.error ?? res.status);
     process.exit(1);
   }
 
-  const link = `${origin}/auth/callback?token_hash=${body.hashed_token}&type=magiclink&next=${encodeURIComponent(nextPath)}`;
+  // New users get a "signup"-type token, existing users "magiclink" — the
+  // verify call fails with otp_expired if the type doesn't match.
+  const otpType = body.verification_type ?? "magiclink";
+  const link = `${origin}/auth/callback?token_hash=${body.hashed_token}&type=${otpType}&next=${encodeURIComponent(nextPath)}`;
   console.log(`\nSign-in link for ${email} (valid ~1h, single use):\n\n${link}\n`);
 }
 
