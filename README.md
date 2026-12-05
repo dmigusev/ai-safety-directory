@@ -52,7 +52,7 @@ With placeholder env values the app runs read-only from the bundled dataset. For
 3. `npm run seed` to load the dataset.
 4. `npm run login-link -- you@example.com` mints a passwordless sign-in link without sending email (dev/demo tool; uses the secret key).
 
-The hosted demo's database was a free-tier project that has since been reclaimed, which is why the demo runs in fallback mode.
+The hosted demo's database was a free-tier project that is no longer live, which is why the demo runs in fallback mode.
 
 ## How it was built
 
