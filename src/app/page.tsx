@@ -148,12 +148,13 @@ export default async function Home() {
       <footer className="border-t bg-muted/25">
         <div className="mx-auto max-w-7xl space-y-3 px-5 py-8 text-sm text-muted-foreground sm:px-8">
           <p>
-            Data aggregated from public sources with attribution. Corrections:{" "}
+            Data aggregated from public sources with attribution. Corrections
+            and removal requests:{" "}
             <a
               className="font-medium text-foreground underline underline-offset-4"
-              href="mailto:corrections@aisafety.directory"
+              href="https://github.com/dmigusev/ai-safety-directory/issues"
             >
-              corrections@aisafety.directory
+              open an issue on GitHub
             </a>
             .
           </p>
